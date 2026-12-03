@@ -34,5 +34,12 @@ $isEquipActive = in_array($currentPage, $equipPages);
             <span class="material-symbols-outlined">event_available</span>
             Facility Bookings
         </a>
+
+        <!-- 4. Weekly Attendance Summary (notification report) -->
+        <a href="attendance_report.php"
+           class="sidebar-link <?= ($currentPage === 'attendance_report.php') ? 'active' : '' ?>">
+            <span class="material-symbols-outlined">summarize</span>
+            Attendance Report
+        </a>
     </nav>
 </aside>

@@ -1,13 +1,9 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+// Secure session, 30-minute idle timeout and role check (Athletes only).
+require_once __DIR__ . '/../config/auth_guard.php';
+requireRole(['Athlete']);
 require_once __DIR__ . '/../config/db.php';
-
-if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'Athlete') {
-    header('Location: login.php');
-    exit;
-}
+require_once __DIR__ . '/../models/User.php';
 
 date_default_timezone_set('Asia/Colombo');
 $db = Database::connect();
@@ -37,6 +33,8 @@ $emergencyContact = htmlspecialchars($athlete['emergency_Contact']);
 $email = htmlspecialchars($athlete['email'] ?? '');
 
 $athleteId = $athlete['athlete_id'];
+$athleteNumber = User::athleteNumber((int)$athleteId);
+$profileComplete = !empty($athlete['height']) && !empty($athlete['weight']) && !empty($athlete['emergency_Contact']);
 
 // 1. Training logged
 $stmtHours = $db->prepare("
@@ -121,6 +119,8 @@ if (!empty($_SESSION['flash_error'])) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web" async></script>
+    <!-- Material Symbols (used by the notification bell) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block">
 </head>
 <body>
     <div class="app-container">
@@ -151,7 +151,7 @@ if (!empty($_SESSION['flash_error'])) {
             <header class="top-header">
                 <div class="header-title">University Sports Management</div>
                 <div class="header-actions">
-                    <button class="notification-btn"><i class="ph ph-bell"></i><span class="notification-dot"></span></button>
+                    <?php $bellButtonClass = 'notification-btn'; include __DIR__ . '/partials/notification_bell.php'; ?>
                     <div class="user-profile">
                         <div class="user-info">
                             <span class="user-name"><?= $fullName ?></span>
@@ -340,19 +340,41 @@ if (!empty($_SESSION['flash_error'])) {
                                 <h2>Apply</h2>
                                 <p>Submit your application to join a university sports program. Ensure your medical clearance is up to date before proceeding.</p>
                                 
+                                <?php
+                                // Live eligibility: latest medical clearance + athlete registration completeness.
+                                $clearCls = 'danger'; $clearIcon = 'ph-x-circle'; $clearText = '<strong>Not cleared</strong> — no clearance on record. Book a medical review.';
+                                if ($medicalClearance) {
+                                    $expiryTs = strtotime($medicalClearance['expiry_date']);
+                                    $daysLeft = (int)floor(($expiryTs - strtotime('today')) / 86400);
+                                    $expiryLabel = date('M j, Y', $expiryTs);
+                                    if ($medicalClearance['status'] === 'Cleared' && $daysLeft >= 0) {
+                                        if ($daysLeft <= 7) {
+                                            $clearCls = 'warning'; $clearIcon = 'ph-warning-circle';
+                                            $clearText = '<strong>Cleared</strong> — expires ' . ($daysLeft === 0 ? 'today' : "in {$daysLeft} day" . ($daysLeft === 1 ? '' : 's')) . " ({$expiryLabel})";
+                                        } else {
+                                            $clearCls = 'success'; $clearIcon = 'ph-check-circle';
+                                            $clearText = "<strong>Cleared</strong> (valid until {$expiryLabel})";
+                                        }
+                                    } elseif ($medicalClearance['status'] === 'Blocked') {
+                                        $clearText = '<strong>Blocked</strong> — contact the Medical Officer.';
+                                    } else {
+                                        $clearText = "<strong>Expired</strong> on {$expiryLabel}. Renew before applying.";
+                                    }
+                                }
+                                ?>
                                 <div class="eligibility-cards">
-                                    <div class="elig-card success">
-                                        <div class="elig-icon"><i class="ph-fill ph-check-circle"></i></div>
+                                    <div class="elig-card <?= $clearCls ?>">
+                                        <div class="elig-icon"><i class="ph-fill <?= $clearIcon ?>"></i></div>
                                         <div class="elig-details">
                                             <h4>Medical Clearance</h4>
-                                            <p>Status: <strong>Cleared</strong> (valid until Aug 2024)</p>
+                                            <p>Status: <?= $clearText ?></p>
                                         </div>
                                     </div>
-                                    <div class="elig-card success">
-                                        <div class="elig-icon"><i class="ph-fill ph-check-circle"></i></div>
+                                    <div class="elig-card <?= $profileComplete ? 'success' : 'warning' ?>">
+                                        <div class="elig-icon"><i class="ph-fill <?= $profileComplete ? 'ph-check-circle' : 'ph-warning-circle' ?>"></i></div>
                                         <div class="elig-details">
-                                            <h4>Academic Eligibility</h4>
-                                            <p>Status: <strong>Eligible</strong> (GPA: 3.5)</p>
+                                            <h4>Athlete Registration</h4>
+                                            <p><?= athleteEscape($athleteNumber) ?> · <?= $profileComplete ? '<strong>Profile complete</strong>' : '<strong>Incomplete</strong> — add height, weight &amp; emergency contact' ?></p>
                                         </div>
                                     </div>
                                 </div>

@@ -37,6 +37,13 @@ $currentPage = basename($_SERVER['PHP_SELF']);
             Fixtures & Results
         </a>
 
+        <!-- 5. Weekly Attendance Summary (notification report) -->
+        <a href="attendance_report.php"
+           class="sidebar-link <?= ($currentPage === 'attendance_report.php') ? 'active' : '' ?>">
+            <span class="material-symbols-outlined">summarize</span>
+            Attendance Report
+        </a>
+
         <div class="sidebar-section-label" style="margin-top: 24px;">My Account</div>
 
         <!-- 5. Profile & Settings -->

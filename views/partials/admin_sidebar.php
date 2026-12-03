@@ -5,6 +5,7 @@ $adminName = !empty($_SESSION['username']) ? ucwords(str_replace('_', ' ', $_SES
 
 $adminNavigation = [
     'users'   => ['label' => 'User Management', 'icon' => 'group', 'href' => 'admin_user_management.php'],
+    'pending' => ['label' => 'Pending Approvals', 'icon' => 'how_to_reg', 'href' => 'admin_pending_accounts.php'],
     'sports'  => ['label' => 'Sports Catalog', 'icon' => 'sports_basketball', 'href' => 'admin_sports_catalog.php'],
     'seasons' => ['label' => 'Seasons Setup', 'icon' => 'calendar_month', 'href' => 'admin_seasons_setup.php'],
     'audit'   => ['label' => 'Audit Logs', 'icon' => 'history', 'href' => 'admin_audit_logs.php'],

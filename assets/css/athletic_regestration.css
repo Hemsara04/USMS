@@ -1245,10 +1245,23 @@ body {
     background-color: #ecfdf5;
 }
 
+.elig-card.warning {
+    border-color: #fde68a;
+    background-color: #fffbeb;
+}
+
+.elig-card.danger {
+    border-color: #fecaca;
+    background-color: #fef2f2;
+}
+
 .elig-icon i {
     font-size: 24px;
     color: #059669;
 }
+
+.elig-card.warning .elig-icon i { color: #d97706; }
+.elig-card.danger .elig-icon i { color: #dc2626; }
 
 .elig-details h4 {
     font-size: 13px;

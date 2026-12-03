@@ -11,7 +11,7 @@ $activeAdminPage = 'seasons';
 </head><body><div class="admin-shell">
 <?php require __DIR__ . '/partials/admin_sidebar.php'; ?>
 <main class="admin-main">
-    <header class="admin-topbar"><label class="admin-search"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search seasons..." aria-label="Search seasons"></label><div class="admin-top-actions"><button class="admin-icon-button" aria-label="Notifications"><span class="material-symbols-outlined">notifications</span></button><a href="../controllers/AuthController.php?action=logout" class="admin-logout" style="text-decoration:none; color:inherit;"><span class="material-symbols-outlined">logout</span> Logout</a></div></header>
+    <header class="admin-topbar"><label class="admin-search"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search seasons..." aria-label="Search seasons"></label><div class="admin-top-actions"><?php $bellButtonClass = 'admin-icon-button'; include __DIR__ . '/partials/notification_bell.php'; ?><a href="../controllers/AuthController.php?action=logout" class="admin-logout" style="text-decoration:none; color:inherit;"><span class="material-symbols-outlined">logout</span> Logout</a></div></header>
     <section class="admin-content">
         <div class="admin-page-header"><div><h1>Seasons Setup</h1><p>Configure academic athletic terms, registration periods, and scheduling windows for every sport.</p></div><button class="admin-primary-button"><span class="material-symbols-outlined">add</span> Create Season</button></div>
         <div class="season-layout">

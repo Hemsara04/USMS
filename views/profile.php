@@ -15,9 +15,13 @@ if (!$userId) {
     exit;
 }
 
+require_once __DIR__ . '/../config/csrf.php';
 require_once __DIR__ . '/../models/User.php';
 $userModel = new User();
 $userProfile = $userModel->getFullProfileDetails($userId);
+$accountRow = $userModel->findByEmailOrUsername($userProfile['email'] ?? '');
+$hasDefaultAnswer = $accountRow ? $userModel->hasDefaultSecurityAnswer($accountRow) : false;
+$currentQuestion = (string)($accountRow['security_question'] ?? '');
 
 if (!$userProfile) {
     die("User profile could not be loaded.");
@@ -187,40 +191,7 @@ if ($userRole === 'Coach') {
 </head>
 <body class="dashboard">
 
-<?php 
-// Include appropriate sidebar based on user role
-if ($userRole === 'Coach') {
-    include __DIR__ . '/partials/coach_sidebar.php';
-} elseif ($userRole === 'TIC') {
-    include __DIR__ . '/partials/tic_sidebar.php';
-} elseif ($userRole === 'Medical_Officer' || $userRole === 'Physiotherapist') {
-    include __DIR__ . '/partials/med_sidebar.php';
-} elseif ($userRole === 'President') {
-    include __DIR__ . '/partials/pres_sidebar.php';
-} else {
-    // Default fallback sidebar for Athlete or Admin
-?>
-    <aside class="sidebar" style="width: 240px; background: var(--side-bg); color: #fff; padding: 20px 16px;">
-        <div style="font-weight: 800; font-size: 16px; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
-            <span class="material-symbols-outlined" style="color: var(--teal);">sports_handball</span>
-            USMS Portal
-        </div>
-        <nav style="display: flex; flex-direction: column; gap: 6px;">
-            <?php if ($userRole === 'Athlete'): ?>
-                <a href="athletic_regestration.php" class="btn btn-outline" style="justify-content: flex-start; color: #fff; border-color: rgba(255,255,255,0.2);">
-                    <span class="material-symbols-outlined">arrow_back</span> Athlete Registration
-                </a>
-            <?php else: ?>
-                <a href="login.php" class="btn btn-outline" style="justify-content: flex-start; color: #fff; border-color: rgba(255,255,255,0.2);">
-                    <span class="material-symbols-outlined">arrow_back</span> Return to Portal
-                </a>
-            <?php endif; ?>
-            <a href="profile.php" class="btn btn-teal" style="justify-content: flex-start; margin-top: 10px;">
-                <span class="material-symbols-outlined">person</span> Account Profile
-            </a>
-        </nav>
-    </aside>
-<?php } ?>
+<?php include __DIR__ . '/partials/role_sidebar.php'; ?>
 
 <div class="main-wrapper">
     <?php include __DIR__ . '/partials/tic_header.php'; ?>
@@ -318,6 +289,7 @@ if ($userRole === 'Coach') {
                     </div>
 
                     <form action="../controllers/AuthController.php?action=update_profile" method="POST">
+                        <?= csrf_field() ?>
                         <div class="form-grid-2">
                             <div class="form-group">
                                 <label class="form-label">System Username</label>
@@ -364,32 +336,77 @@ if ($userRole === 'Coach') {
                     </div>
 
                     <form action="../controllers/AuthController.php?action=change_password" method="POST">
+                        <?= csrf_field() ?>
                         <div class="form-group" style="margin-bottom: 14px;">
                             <label class="form-label">Current Account Password <span style="color: var(--danger)">*</span></label>
-                            <input type="password" name="current_password" class="form-input" placeholder="Enter your current password" required>
+                            <input type="password" name="current_password" class="form-input" placeholder="Enter your current password" autocomplete="current-password" required>
                         </div>
 
                         <div class="form-grid-2">
                             <div class="form-group">
                                 <label class="form-label">New Password <span style="color: var(--danger)">*</span></label>
-                                <input type="password" name="new_password" class="form-input" placeholder="Min. 6 characters" minlength="6" required>
+                                <input type="password" name="new_password" class="form-input" placeholder="8+ characters, letters &amp; numbers" minlength="8" maxlength="72" autocomplete="new-password" required>
                             </div>
 
                             <div class="form-group">
                                 <label class="form-label">Confirm New Password <span style="color: var(--danger)">*</span></label>
-                                <input type="password" name="confirm_password" class="form-input" placeholder="Re-enter new password" minlength="6" required>
+                                <input type="password" name="confirm_password" class="form-input" placeholder="Re-enter new password" minlength="8" maxlength="72" autocomplete="new-password" required>
                             </div>
                         </div>
 
                         <div style="background: #F8FAFC; border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; margin-top: 14px; font-size: 12px; color: var(--text-3); line-height: 1.4;">
                             <span class="material-symbols-outlined" style="font-size: 15px; vertical-align: middle; color: #2563EB;">shield</span>
-                            Security Note: Use a combination of uppercase letters, numbers, and symbols to protect your portal operations.
+                            Passwords are stored as bcrypt hashes. Use at least 8 characters with letters and numbers; mixing in uppercase letters and symbols makes it stronger.
                         </div>
 
                         <div style="margin-top: 18px; text-align: right;">
                             <button type="submit" class="btn btn-outline" style="border-color: #2563EB; color: #2563EB;">
                                 <span class="material-symbols-outlined" style="font-size: 16px;">key</span>
                                 Update Account Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Section 3: Password-recovery security question -->
+                <div class="settings-card" id="security-question">
+                    <div class="settings-card-header">
+                        <span class="material-symbols-outlined" style="color: #7C3AED; font-size: 22px;">quiz</span>
+                        <div>
+                            <div class="settings-card-title">Password Recovery Question</div>
+                            <div style="font-size: 12px; color: var(--text-3);">Used on the "Forgot Password" page to confirm it is really you.</div>
+                        </div>
+                    </div>
+                    <?php if ($hasDefaultAnswer): ?>
+                        <div style="background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 12.5px; line-height: 1.45; display: flex; gap: 8px; align-items: flex-start;">
+                            <span class="material-symbols-outlined" style="font-size: 18px; color: #D97706;">warning</span>
+                            <span>Your account still uses a shared default security answer, so anyone who knows it could reset your password. Choose your own question and answer below.</span>
+                        </div>
+                    <?php endif; ?>
+                    <form action="../controllers/AuthController.php?action=update_security_question" method="POST">
+                        <?= csrf_field() ?>
+                        <div class="form-group" style="margin-bottom: 14px;">
+                            <label class="form-label" for="security_question">Security Question <span style="color: var(--danger)">*</span></label>
+                            <select name="security_question" id="security_question" class="form-input" required>
+                                <?php foreach (User::SECURITY_QUESTIONS as $question): ?>
+                                    <option value="<?= htmlspecialchars($question) ?>" <?= $question === $currentQuestion ? 'selected' : '' ?>><?= htmlspecialchars($question) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="security_answer">New Secret Answer <span style="color: var(--danger)">*</span></label>
+                                <input type="text" name="security_answer" id="security_answer" class="form-input" placeholder="Not case-sensitive" minlength="2" maxlength="100" autocomplete="off" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="sq_current_password">Current Password <span style="color: var(--danger)">*</span></label>
+                                <input type="password" name="current_password" id="sq_current_password" class="form-input" placeholder="Confirm it's you" autocomplete="current-password" required>
+                            </div>
+                        </div>
+                        <div style="margin-top: 18px; text-align: right;">
+                            <button type="submit" class="btn btn-outline" style="border-color: #7C3AED; color: #7C3AED;">
+                                <span class="material-symbols-outlined" style="font-size: 16px;">verified_user</span>
+                                Save Security Question
                             </button>
                         </div>
                     </form>

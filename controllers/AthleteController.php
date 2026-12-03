@@ -10,6 +10,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../models/SportApplication.php';
+require_once __DIR__ . '/../config/notify.php';   // platform notifications (fail-safe)
 
 class AthleteController {
     private $db;
@@ -235,6 +236,9 @@ class AthleteController {
                 $seasonId,
                 $statement
             );
+            if (!empty($result['application_id'])) {
+                Notify::applicationSubmitted((int)$result['application_id']);
+            }
 
             if ($isAjax) {
                 $this->sendResponse('success', 'Your application has been submitted successfully.', $result);

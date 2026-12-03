@@ -70,6 +70,7 @@ function getInitials($name) {
                 <?php endif; ?>
             </form>
             <div class="admin-top-actions">
+                <?php $bellButtonClass = 'admin-icon-button'; include __DIR__ . '/partials/notification_bell.php'; ?>
                 <a href="profile.php" class="admin-icon-button" aria-label="Profile" title="My Profile" style="text-decoration:none; color:inherit;">
                     <span class="material-symbols-outlined">account_circle</span>
                 </a>

@@ -648,6 +648,62 @@ LOCK TABLES `user` WRITE;
 INSERT INTO `user` VALUES (1,'tic_admin','tic@uoc.ac.lk','+94 11 258 1835','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','TIC','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(2,'med_officer','medical@uoc.ac.lk','+94 11 258 5500','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Medical_Officer','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(3,'athlete_user','athlete@uoc.ac.lk','+94 77 345 6789','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(4,'kamal_gunaratne','kamal@uoc.ac.lk','+94 71 456 7890','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(5,'hasith_eranga','eranga.hasitha04@gmail.com','+94 76 567 8901','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(6,'hasith_eranga1','ranga.hasitha04@gmail.com','+94 75 901 2345','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(7,'test_user','test@uoc.ac.lk','+94 78 789 0123','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(8,'new_user','newuser@uoc.ac.lk','+94 70 890 1234','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(9,'pres_admin','president@uoc.ac.lk','+94 11 258 1836','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','President','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(10,'athlete_kasun','kasun@uoc.ac.lk','+94 77 123 4567','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(11,'athlete_sarah','sarah@uoc.ac.lk','+94 77 987 6543','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(12,'athlete_marcus','marcus@uoc.ac.lk','+94 71 555 1234','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(13,'athlete_elena','elena@uoc.ac.lk','+94 76 222 3344','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(14,'athlete_tom','tom@uoc.ac.lk','+94 78 444 5566','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(15,'athlete_dinuka','dinuka@uoc.ac.lk','+94 70 111 2233','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(16,'athlete_amali','amali@uoc.ac.lk','+94 71 888 9900','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(17,'saman_kusum','saman@uoc.ac.lk','+94 11 258 1837','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','TIC','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(18,'coach_sunil','sunil.coach@uoc.ac.lk','+94 77 441 2389','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Coach','What is your favorite sport?','$2y$10$ITMqqY7/Sos7GWD3d2hWFO8MFoxyPRhbYmxO./Fi279WuylHCbtxq'),(19,'coach_anura','anura.coach@uoc.ac.lk','+94 71 882 3490','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Coach','What is your favorite sport?','$2y$10$sgBlJK92ei3LV7pQ9OVkMO8GG.71rc8sDY5XFIdc87uOuEzgtf05a'),(20,'coach_pradeep','pradeep.coach@uoc.ac.lk','+94 76 993 4501','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Coach','What is your favorite sport?','$2y$10$ZDzVfZ3yjaz1oucfl.a6n.OaeN3HIEpfZxLltpzPKvOplWAtts5mC'),(21,'tamasha_sevindi','tamasha@uoc.ac.lk','+94 77 678 9012','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(22,'killwe_efd','dsds@uoc.ac.lk','+94 11 258 1835','$2y$10$XK2lAPUEM1mJvmR/NOXNg.XNzAzkfqnvWxVlKOmywc/INOgkg/iAC','Medical_Officer','What is your favorite sport?','$2y$10$.E5DVoFjNl9egKaYENZhpu/kaWW0UfPCdnZmXMwPCgKo4frngISFS'),(23,'dilshan_pathirana','dilshan@uoc.ac.lk','+94 77 443 3221','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your primary sport?','$2y$10$/Rr2XZlSTkmtLS.3bJDhtuTbHOtd3W/A8KZR9zecBgGOUJXVtfJgW'),(24,'ruwan_weerasinghe','ruwan@uoc.ac.lk','+94 76 332 2110','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your primary sport?','$2y$10$/Rr2XZlSTkmtLS.3bJDhtuTbHOtd3W/A8KZR9zecBgGOUJXVtfJgW'),(25,'kusal_mendis','kusal@uoc.ac.lk','+94 71 223 3445','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your primary sport?','$2y$10$/Rr2XZlSTkmtLS.3bJDhtuTbHOtd3W/A8KZR9zecBgGOUJXVtfJgW'),(26,'sanath_jayasuriya','sanath@uoc.ac.lk','+94 77 556 6778','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your primary sport?','$2y$10$/Rr2XZlSTkmtLS.3bJDhtuTbHOtd3W/A8KZR9zecBgGOUJXVtfJgW'),(27,'suresh_silva','suresh@uoc.ac.lk','+94 78 112 2334','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your primary sport?','$2y$10$/Rr2XZlSTkmtLS.3bJDhtuTbHOtd3W/A8KZR9zecBgGOUJXVtfJgW'),(28,'kaveesha_w','kaveesha@uoc.ac.lk','+94 77 889 9001','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your primary sport?','$2y$10$/Rr2XZlSTkmtLS.3bJDhtuTbHOtd3W/A8KZR9zecBgGOUJXVtfJgW'),(29,'sanduni_j','sanduni@uoc.ac.lk','+94 76 998 8776','$2y$10$YzEu0TLBP7ImwyY2sRUyT.KPqq7am2o5RJ.uTUYmQz.NfzrFYM4Ke','Athlete','What is your primary sport?','$2y$10$/Rr2XZlSTkmtLS.3bJDhtuTbHOtd3W/A8KZR9zecBgGOUJXVtfJgW');
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Authentication & notification module: schema additions
+-- (config/schema.php applies the same changes automatically to an existing database)
+--
+
+ALTER TABLE `notfications`
+  ADD COLUMN `type` varchar(40) NOT NULL DEFAULT 'general' AFTER `user_id`,
+  ADD COLUMN `title` varchar(150) NOT NULL DEFAULT '' AFTER `type`,
+  ADD COLUMN `link` varchar(255) DEFAULT NULL AFTER `message`,
+  ADD COLUMN `ref_key` varchar(120) DEFAULT NULL AFTER `link`;
+ALTER TABLE `notfications`
+  MODIFY COLUMN `is_read` tinyint(4) NOT NULL DEFAULT 0,
+  ADD COLUMN `read_at` datetime DEFAULT NULL AFTER `is_read`,
+  MODIFY COLUMN `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  ADD UNIQUE KEY `uniq_user_ref` (`user_id`,`ref_key`),
+  ADD KEY `idx_user_unread` (`user_id`,`is_read`,`created_at`);
+UPDATE `notfications` SET `type` = 'equipment', `title` = 'New equipment request', `link` = 'tic_equipment_requests.php' WHERE `notification_id` = 1;
+UPDATE `notfications` SET `type` = 'squad', `title` = 'Squad awaiting approval', `link` = 'tic_squad_approval.php' WHERE `notification_id` = 2;
+UPDATE `notfications` SET `type` = 'general', `title` = 'Facility booking request', `link` = 'tic_facility_booking.php' WHERE `notification_id` = 3;
+
+ALTER TABLE `user`
+  ADD COLUMN `account_status` enum('Active','Pending','Suspended') NOT NULL DEFAULT 'Active',
+  ADD COLUMN `last_login_at` datetime DEFAULT NULL,
+  ADD COLUMN `created_at` datetime DEFAULT current_timestamp(),
+  ADD COLUMN `reference_no` varchar(30) DEFAULT NULL;
+
+DROP TABLE IF EXISTS `login_attempts`;
+CREATE TABLE `login_attempts` (
+  `attempt_id` int(11) NOT NULL AUTO_INCREMENT,
+  `identifier` varchar(120) NOT NULL,
+  `ip_address` varchar(45) NOT NULL,
+  `attempt_type` enum('login','reset') NOT NULL DEFAULT 'login',
+  `success` tinyint(1) NOT NULL DEFAULT 0,
+  `attempted_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`attempt_id`),
+  KEY `idx_identifier` (`attempt_type`,`identifier`,`attempted_at`),
+  KEY `idx_ip` (`attempt_type`,`ip_address`,`attempted_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+DROP TABLE IF EXISTS `notification_state`;
+CREATE TABLE `notification_state` (
+  `user_id` int(11) NOT NULL,
+  `announcements_seen_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`user_id`),
+  CONSTRAINT `notification_state_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+DROP TABLE IF EXISTS `system_jobs`;
+CREATE TABLE `system_jobs` (
+  `job_name` varchar(80) NOT NULL,
+  `last_run_at` datetime NOT NULL,
+  PRIMARY KEY (`job_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+INSERT INTO `system_jobs` (`job_name`, `last_run_at`) VALUES ('schema_auth_notifications_v2', NOW());
+
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
