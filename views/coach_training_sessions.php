@@ -125,6 +125,133 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
             background: #FEF3C7;
             color: #B45309;
         }
+
+        /* Interactive Calendar View Styling (Zero-Red Palette) */
+        .view-toggle-group {
+            display: inline-flex;
+            background: #F1F5F9;
+            padding: 3px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            gap: 2px;
+        }
+        .view-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            background: transparent;
+            color: var(--text-2);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .view-toggle-btn.active {
+            background: #FFFFFF;
+            color: #041427;
+            box-shadow: 0 1px 3px rgba(4, 20, 39, 0.08);
+        }
+        .calendar-container {
+            display: none;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+        .calendar-container.active {
+            display: block;
+        }
+        .calendar-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .calendar-legend {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-2);
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .calendar-header-day {
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-3);
+            text-transform: uppercase;
+            padding: 6px 0;
+            letter-spacing: 0.04em;
+        }
+        .calendar-day-cell {
+            min-height: 102px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .calendar-day-cell:hover {
+            background: #FFFFFF;
+            border-color: #0099ab;
+            box-shadow: 0 2px 8px rgba(0, 153, 171, 0.12);
+        }
+        .calendar-day-cell.is-other-month {
+            background: #F1F5F9;
+            opacity: 0.58;
+        }
+        .calendar-day-cell.today {
+            border: 2px solid #0099ab;
+            background: rgba(0, 153, 171, 0.05);
+        }
+        .calendar-day-num {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #041427;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .calendar-day-cell.today .calendar-day-num {
+            color: #0099ab;
+        }
+        .calendar-event-pill {
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 4px 6px;
+            border-radius: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: transform 0.12s ease;
+        }
+        .calendar-event-pill:hover {
+            transform: translateY(-1px);
+        }
+        .pill-emerald { background: #ECFDF5; color: #059669; border-color: #A7F3D0; }
+        .pill-amber   { background: #FFFBEB; color: #D97706; border-color: #FDE68A; }
+        .pill-indigo  { background: #EEF2FF; color: #4338CA; border-color: #C7D2FE; }
+        .pill-teal    { background: #F0FDFA; color: #007A89; border-color: #99F6E4; }
     </style>
 </head>
 <body class="dashboard">
@@ -163,7 +290,17 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
                     Schedule team practices, log athlete physical attendance, and align tactical focus drills
                 </p>
             </div>
-            <div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <div class="view-toggle-group">
+                    <button type="button" class="view-toggle-btn active" id="btnViewTable" onclick="switchView('table')">
+                        <span class="material-symbols-outlined" style="font-size: 17px;">table_chart</span>
+                        <span>Table View</span>
+                    </button>
+                    <button type="button" class="view-toggle-btn" id="btnViewCalendar" onclick="switchView('calendar')">
+                        <span class="material-symbols-outlined" style="font-size: 17px;">calendar_month</span>
+                        <span>Interactive Calendar</span>
+                    </button>
+                </div>
                 <button type="button" class="btn btn-teal" onclick="openModal('newSessionModal')">
                     <span class="material-symbols-outlined" style="font-size: 18px;">event</span>
                     + Schedule Training Session
@@ -214,8 +351,33 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
             </div>
         </div>
 
+        <!-- Interactive Calendar View (Database-backed) -->
+        <div id="calendarView" class="calendar-container">
+            <div class="calendar-toolbar">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="material-symbols-outlined" style="color: var(--accent); font-size: 22px;">calendar_month</span>
+                    <div>
+                        <h3 id="calendarMonthLabel" style="font-size: 16px; font-weight: 700; color: #041427; margin: 0;"></h3>
+                        <p style="font-size: 12px; color: var(--text-3); margin: 2px 0 0;">Click a session pill to open attendance, or click any upcoming date to schedule.</p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <div class="calendar-legend">
+                        <span class="calendar-event-pill pill-teal" style="cursor:default;">Practice</span>
+                        <span class="calendar-event-pill pill-indigo" style="cursor:default;">Tactical</span>
+                        <span class="calendar-event-pill pill-amber" style="cursor:default;">Conditioning</span>
+                        <span class="calendar-event-pill pill-emerald" style="cursor:default;">Completed</span>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="changeCoachCalendarMonth(-1)">&larr; Prev</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="resetCoachCalendarToday()">Today</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="changeCoachCalendarMonth(1)">Next &rarr;</button>
+                </div>
+            </div>
+            <div class="calendar-grid" id="coachCalendarGrid"></div>
+        </div>
+
         <!-- Sessions Data Table Card -->
-        <div class="table-card">
+        <div class="table-card" id="tableView">
             <div class="table-toolbar">
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <span class="table-title">Scheduled Training Sessions</span>
@@ -784,6 +946,162 @@ function validateEditSessionForm(e) {
         return false;
     }
     return true;
+}
+
+// ==========================================
+// Dynamic Database-Backed Coach Calendar
+// ==========================================
+var COACH_SESSIONS = <?= json_encode($trainingSessions, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+var coachCalNow = new Date();
+var coachCalYear = coachCalNow.getFullYear();
+var coachCalMonth = coachCalNow.getMonth();
+
+function switchView(view) {
+    var tbl = document.getElementById('tableView');
+    var cal = document.getElementById('calendarView');
+    var btnTbl = document.getElementById('btnViewTable');
+    var btnCal = document.getElementById('btnViewCalendar');
+    if (!tbl || !cal) return;
+
+    if (view === 'calendar') {
+        cal.classList.add('active');
+        tbl.style.display = 'none';
+        if (btnCal) btnCal.classList.add('active');
+        if (btnTbl) btnTbl.classList.remove('active');
+        renderCoachCalendar();
+    } else {
+        cal.classList.remove('active');
+        tbl.style.display = 'block';
+        if (btnTbl) btnTbl.classList.add('active');
+        if (btnCal) btnCal.classList.remove('active');
+    }
+}
+
+function changeCoachCalendarMonth(delta) {
+    coachCalMonth += delta;
+    if (coachCalMonth < 0) {
+        coachCalMonth = 11;
+        coachCalYear--;
+    } else if (coachCalMonth > 11) {
+        coachCalMonth = 0;
+        coachCalYear++;
+    }
+    renderCoachCalendar();
+}
+
+function resetCoachCalendarToday() {
+    var now = new Date();
+    coachCalYear = now.getFullYear();
+    coachCalMonth = now.getMonth();
+    renderCoachCalendar();
+}
+
+function formatYMD(y, m, d) {
+    return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+
+function getSessionPillClass(sess) {
+    if (sess.status === 'Completed') return 'pill-emerald';
+    var t = (sess.session_type || '').toLowerCase();
+    if (t.indexOf('tactical') !== -1) return 'pill-indigo';
+    if (t.indexOf('conditioning') !== -1) return 'pill-amber';
+    return 'pill-teal';
+}
+
+function renderCoachCalendar() {
+    var grid = document.getElementById('coachCalendarGrid');
+    var label = document.getElementById('calendarMonthLabel');
+    if (!grid || !label) return;
+
+    var monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    label.textContent = monthNames[coachCalMonth] + ' ' + coachCalYear;
+
+    var sessionMap = {};
+    (COACH_SESSIONS || []).forEach(function(sess) {
+        var key = sess.session_date || '';
+        if (!sessionMap[key]) sessionMap[key] = [];
+        sessionMap[key].push(sess);
+    });
+
+    grid.innerHTML = '';
+    ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(function(dayName) {
+        var hdr = document.createElement('div');
+        hdr.className = 'calendar-header-day';
+        hdr.textContent = dayName;
+        grid.appendChild(hdr);
+    });
+
+    var firstDay = new Date(coachCalYear, coachCalMonth, 1);
+    var startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+    var daysInMonth = new Date(coachCalYear, coachCalMonth + 1, 0).getDate();
+    var daysInPrevMonth = new Date(coachCalYear, coachCalMonth, 0).getDate();
+
+    var now = new Date();
+    var todayStr = formatYMD(now.getFullYear(), now.getMonth(), now.getDate());
+    var totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+    for (var i = 0; i < totalCells; i++) {
+        var cellDateY = coachCalYear;
+        var cellDateM = coachCalMonth;
+        var dayNum = 0;
+        var isOtherMonth = false;
+
+        if (i < startOffset) {
+            isOtherMonth = true;
+            dayNum = daysInPrevMonth - startOffset + i + 1;
+            cellDateM = coachCalMonth - 1;
+            if (cellDateM < 0) { cellDateM = 11; cellDateY--; }
+        } else if (i >= startOffset + daysInMonth) {
+            isOtherMonth = true;
+            dayNum = i - (startOffset + daysInMonth) + 1;
+            cellDateM = coachCalMonth + 1;
+            if (cellDateM > 11) { cellDateM = 0; cellDateY++; }
+        } else {
+            dayNum = i - startOffset + 1;
+        }
+
+        var dateStr = formatYMD(cellDateY, cellDateM, dayNum);
+        var cell = document.createElement('div');
+        cell.className = 'calendar-day-cell';
+        if (isOtherMonth) cell.classList.add('is-other-month');
+        if (dateStr === todayStr) cell.classList.add('today');
+
+        var numDiv = document.createElement('div');
+        numDiv.className = 'calendar-day-num';
+        var spanDay = document.createElement('span');
+        spanDay.textContent = dateStr === todayStr ? (dayNum + ' (Today)') : String(dayNum);
+        numDiv.appendChild(spanDay);
+        cell.appendChild(numDiv);
+
+        (function(targetDate) {
+            cell.addEventListener('click', function() {
+                if (targetDate < todayStr) {
+                    if (typeof showToast === 'function') {
+                        showToast('Cannot schedule a training session on a past date.', 'warning', 'Past Date');
+                    }
+                    return;
+                }
+                var dateInput = document.getElementById('newSessionDate');
+                if (dateInput) dateInput.value = targetDate;
+                openModal('newSessionModal');
+            });
+        })(dateStr);
+
+        var daySessions = sessionMap[dateStr] || [];
+        daySessions.forEach(function(sess) {
+            var pill = document.createElement('div');
+            pill.className = 'calendar-event-pill ' + getSessionPillClass(sess);
+            pill.textContent = (sess.start_time || '') + ' ' + (sess.sport || '') + ' (' + (sess.session_type || 'Practice') + ')';
+            pill.title = (sess.sport || '') + ' — ' + (sess.focus_area || '') + ' @ ' + (sess.venue || '');
+            pill.addEventListener('click', function(ev) {
+                ev.stopPropagation();
+                openAttendanceModal(sess);
+            });
+            cell.appendChild(pill);
+        });
+
+        grid.appendChild(cell);
+    }
 }
 </script>
 <script src="../assets/js/dashboard.js"></script>
