@@ -8,6 +8,7 @@ require_once __DIR__ . '/../config/auth_guard.php';
 requireRole(['System_Admin', 'Admin']);
 
 require_once __DIR__ . '/../models/Admin.php';
+require_once __DIR__ . '/../config/notify.php';   // platform notifications (fail-safe)
 
 class AdminController {
     private $adminModel;
@@ -145,6 +146,7 @@ class AdminController {
 
         try {
             $this->adminModel->updateApplicationStatus($appId, $decision);
+            Notify::applicationDecision($appId);
             $_SESSION['flash_success'] = "Application #{$appId} has been marked as {$decision}.";
         } catch (Exception $e) {
             $_SESSION['flash_error'] = $e->getMessage();

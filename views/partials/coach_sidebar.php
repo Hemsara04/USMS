@@ -38,6 +38,13 @@ $currentPage = basename($_SERVER['PHP_SELF']);
             <span>Fixtures &amp; Results</span>
         </a>
 
+        <!-- 5. Weekly Attendance Summary (notification report) -->
+        <a href="attendance_report.php"
+           class="sidebar-link <?= ($currentPage === 'attendance_report.php') ? 'active' : '' ?>">
+            <span class="material-symbols-outlined">summarize</span>
+            <span>Attendance Report</span>
+        </a>
+
         <!-- 5. Profile & Settings -->
         <a href="profile.php"
            class="sidebar-link <?= ($currentPage === 'profile.php') ? 'active' : '' ?>">

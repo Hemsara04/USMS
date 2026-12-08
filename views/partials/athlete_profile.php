@@ -5,9 +5,10 @@
     <?php endif; ?>
     <div class="page-header-card profile-mode">
         <div class="profile-summary">
-            <div class="profile-info"><span class="badge">STUDENT ATHLETE</span><h2><?= $fullName ?></h2><span class="id-tag"><?= $indexNumber ?></span></div>
+            <div class="profile-info"><span class="badge">STUDENT ATHLETE</span><h2><?= $fullName ?></h2><span class="id-tag"><?= $indexNumber ?></span> <span class="id-tag" title="Unique athlete number"><?= athleteEscape($athleteNumber) ?></span></div>
         </div>
         <div class="header-action-buttons">
+            <a href="profile.php#security" class="btn btn-secondary" style="text-decoration:none;"><i class="ph ph-shield-check"></i> Account &amp; Security</a>
             <button type="button" class="btn btn-secondary" id="export-profile-btn"><i class="ph ph-download-simple"></i> Print / Save PDF</button>
             <button type="button" class="btn btn-primary" id="edit-profile-btn"><i class="ph ph-pencil-simple"></i> Edit Profile</button>
         </div>

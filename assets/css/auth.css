@@ -250,3 +250,125 @@ select.auth-input {
     color: var(--text-muted);
     margin-top: 0.25rem;
 }
+/* ==========================================================================
+   Authentication module additions (alerts, role switch, field errors,
+   password strength, reset stepper)
+   ========================================================================== */
+
+.alert-box {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.45;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+.alert-box svg { flex-shrink: 0; margin-top: 1px; }
+.alert-error   { background-color: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; }
+.alert-success { background-color: #F0FDF4; color: #15803D; border: 1px solid #BBF7D0; }
+.alert-info    { background-color: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+
+/* Segmented role switch on the registration form */
+.auth-role-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 5px;
+    margin-bottom: 1rem;
+    background: #F1F5F9;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+}
+.auth-role-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.auth-role-switch label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.auth-role-switch label strong { color: var(--text-main); font-size: 0.9rem; }
+.auth-role-switch input:checked + label {
+    background: #FFFFFF;
+    color: var(--text-muted);
+    box-shadow: var(--shadow-sm), 0 0 0 1px rgba(30, 58, 138, 0.25);
+}
+.auth-role-switch input:checked + label strong { color: var(--primary-color); }
+.auth-role-switch input:focus-visible + label { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+
+.auth-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin-bottom: 0.9rem; }
+.auth-grid-2 .auth-form-group { margin-bottom: 0; }
+@media (max-width: 520px) { .auth-grid-2 { grid-template-columns: 1fr; } }
+
+.auth-panel {
+    background: #F8FAFC;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: 0.85rem;
+    margin-bottom: 0.9rem;
+}
+.auth-panel .auth-input { background: #FFFFFF; }
+.auth-panel-title { font-size: 0.8rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.6rem; }
+
+details.auth-panel summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+details.auth-panel summary::-webkit-details-marker { display: none; }
+details.auth-panel summary::after { content: '+'; font-size: 1.1rem; font-weight: 500; }
+details.auth-panel[open] summary::after { content: '\2212'; }
+details.auth-panel[open] summary { margin-bottom: 0.75rem; }
+
+/* Inline, field-specific validation errors */
+.auth-input.is-invalid { border-color: #DC2626; background-color: #FFFBFB; }
+.auth-input.is-invalid:focus { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15); }
+.auth-field-error { font-size: 0.75rem; color: #B91C1C; margin-top: 0.3rem; font-weight: 500; }
+
+/* Password strength meter */
+.pw-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 0.45rem; }
+.pw-meter span { height: 4px; border-radius: 4px; background: #E5E7EB; transition: background 0.2s ease; }
+.pw-meter[data-score="1"] span:nth-child(-n+1) { background: #DC2626; }
+.pw-meter[data-score="2"] span:nth-child(-n+2) { background: #F59E0B; }
+.pw-meter[data-score="3"] span:nth-child(-n+3) { background: #84CC16; }
+.pw-meter[data-score="4"] span:nth-child(-n+4) { background: #16A34A; }
+.pw-meter-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.25rem; min-height: 1em; }
+
+.caps-warning { display: none; font-size: 0.75rem; color: #B45309; margin-top: 0.3rem; font-weight: 500; }
+.caps-warning.visible { display: block; }
+
+/* Two-step password reset indicator */
+.auth-steps { display: flex; align-items: center; gap: 10px; margin-bottom: 1.1rem; font-size: 0.8rem; color: var(--text-muted); }
+.auth-step { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.auth-step-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: #E5E7EB; color: var(--text-muted); font-size: 0.72rem; font-weight: 700;
+}
+.auth-step.is-active { color: var(--primary-color); }
+.auth-step.is-active .auth-step-num { background: var(--primary-color); color: #FFFFFF; }
+.auth-step.is-done .auth-step-num { background: var(--secondary-color); color: #FFFFFF; }
+.auth-step-line { flex: 1; height: 2px; background: #E5E7EB; border-radius: 2px; }
+
+.auth-question {
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--border-radius);
+    background: #FFFFFF;
+    border: 1px dashed #CBD5E1;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+.auth-identity { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.9rem; }
+.auth-identity strong { color: var(--text-main); }

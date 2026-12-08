@@ -14,6 +14,7 @@ require_once __DIR__ . '/../config/auth_guard.php';
 requireRole('Coach');
 
 require_once __DIR__ . '/../models/Coach.php';
+require_once __DIR__ . '/../config/notify.php';   // platform notifications (fail-safe)
 
 class CoachController {
     private $coachModel;
@@ -231,6 +232,7 @@ class CoachController {
 
         try {
             $this->coachModel->saveAttendance($sessionId, $attendanceMap);
+            Notify::attendanceRecorded($sessionId);   // flags athletes below 70%
             $_SESSION['flash_success'] = 'Attendance sheet saved and synchronized with sports registry!';
         } catch (Exception $e) {
             $_SESSION['flash_error'] = 'Failed to save attendance: ' . $e->getMessage();
@@ -266,6 +268,7 @@ class CoachController {
 
         try {
             $this->coachModel->saveSquadDraft($fixtureId, $athleteIds);
+            Notify::squadSubmitted($fixtureId, array_map('intval', (array)$athleteIds));
             $_SESSION['flash_success'] = 'Official match squad submitted to TIC Officer for review and accreditation!';
         } catch (Exception $e) {
             $_SESSION['flash_error'] = 'Failed to submit squad: ' . $e->getMessage();
@@ -299,6 +302,7 @@ class CoachController {
 
         try {
             $this->coachModel->logMatchResult($fixtureId, $scores, $scorers, $report);
+            Notify::matchResult($fixtureId);
             $_SESSION['flash_success'] = 'Match result and official scoreline recorded in USMS registry!';
         } catch (Exception $e) {
             $_SESSION['flash_error'] = 'Failed to record match result: ' . $e->getMessage();
@@ -331,6 +335,7 @@ class CoachController {
 
         try {
             $this->coachModel->submitEquipmentRequisition($equipmentId, $coachName, $quantity, $returnDate, $purpose);
+            Notify::equipmentRequested($equipmentId, $quantity, $coachName);
             $_SESSION['flash_success'] = 'Requisition request submitted to TIC warehouse successfully!';
         } catch (Exception $e) {
             $_SESSION['flash_error'] = 'Failed to submit requisition: ' . $e->getMessage();

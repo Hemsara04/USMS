@@ -16,6 +16,7 @@ require_once __DIR__ . '/../config/auth_guard.php';
 requireRole('Medical_Officer');
 
 require_once __DIR__ . '/../models/Medical.php';
+require_once __DIR__ . '/../config/notify.php';   // platform notifications (fail-safe)
 
 class MedicalController {
     private $medModel;
@@ -99,6 +100,7 @@ class MedicalController {
 
         $success = $this->medModel->logInjury($_POST);
         if ($success) {
+            Notify::injuryLogged($athleteId, $injuryType, (string)($_POST['severity'] ?? ''));
             $_SESSION['flash_success'] = 'New injury logged successfully. Athlete status set to Under Review.';
         } else {
             $_SESSION['flash_error'] = 'Failed to log injury record.';
@@ -122,6 +124,7 @@ class MedicalController {
 
         $success = $this->medModel->issueClearance($_POST);
         if ($success) {
+            Notify::clearanceIssued($athleteId);
             $_SESSION['flash_success'] = 'Medical clearance authorized and recorded successfully!';
         } else {
             $_SESSION['flash_error'] = 'Failed to record medical clearance.';

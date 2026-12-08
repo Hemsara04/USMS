@@ -42,6 +42,13 @@ $isEquipActive = in_array($currentPage, $equipPages);
             <span class="material-symbols-outlined">manage_accounts</span>
             <span>Profile &amp; Settings</span>
         </a>
+
+        <!-- 4. Weekly Attendance Summary (notification report) -->
+        <a href="attendance_report.php"
+           class="sidebar-link <?= ($currentPage === 'attendance_report.php') ? 'active' : '' ?>">
+            <span class="material-symbols-outlined">summarize</span>
+            Attendance Report
+        </a>
     </nav>
     <div class="sidebar-footer">
         <a href="../controllers/AuthController.php?action=logout" class="sidebar-link">

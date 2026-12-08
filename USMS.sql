@@ -959,6 +959,62 @@ INSERT INTO `user` VALUES
 (39,'mikas_samn','mika@uoc.ac.lk','0712224571','$2y$10$r2p9R8cz/YwvdXmIpDXoh.FJyofb2l15tdkJV567tAtrvbcT6T2sO','Athlete','What is your favorite sport?','$2y$10$uPp21hahHe9skHxdAQqHVu0TdL.ZrdOBXTHyaMsxxQE70kfiLYZi2');
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Authentication & notification module: schema additions
+-- (config/schema.php applies the same changes automatically to an existing database)
+--
+
+ALTER TABLE `notfications`
+  ADD COLUMN `type` varchar(40) NOT NULL DEFAULT 'general' AFTER `user_id`,
+  ADD COLUMN `title` varchar(150) NOT NULL DEFAULT '' AFTER `type`,
+  ADD COLUMN `link` varchar(255) DEFAULT NULL AFTER `message`,
+  ADD COLUMN `ref_key` varchar(120) DEFAULT NULL AFTER `link`;
+ALTER TABLE `notfications`
+  MODIFY COLUMN `is_read` tinyint(4) NOT NULL DEFAULT 0,
+  ADD COLUMN `read_at` datetime DEFAULT NULL AFTER `is_read`,
+  MODIFY COLUMN `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  ADD UNIQUE KEY `uniq_user_ref` (`user_id`,`ref_key`),
+  ADD KEY `idx_user_unread` (`user_id`,`is_read`,`created_at`);
+UPDATE `notfications` SET `type` = 'equipment', `title` = 'New equipment request', `link` = 'tic_equipment_requests.php' WHERE `notification_id` = 1;
+UPDATE `notfications` SET `type` = 'squad', `title` = 'Squad awaiting approval', `link` = 'tic_squad_approval.php' WHERE `notification_id` = 2;
+UPDATE `notfications` SET `type` = 'general', `title` = 'Facility booking request', `link` = 'tic_facility_booking.php' WHERE `notification_id` = 3;
+
+ALTER TABLE `user`
+  ADD COLUMN `account_status` enum('Active','Pending','Suspended') NOT NULL DEFAULT 'Active',
+  ADD COLUMN `last_login_at` datetime DEFAULT NULL,
+  ADD COLUMN `created_at` datetime DEFAULT current_timestamp(),
+  ADD COLUMN `reference_no` varchar(30) DEFAULT NULL;
+
+DROP TABLE IF EXISTS `login_attempts`;
+CREATE TABLE `login_attempts` (
+  `attempt_id` int(11) NOT NULL AUTO_INCREMENT,
+  `identifier` varchar(120) NOT NULL,
+  `ip_address` varchar(45) NOT NULL,
+  `attempt_type` enum('login','reset') NOT NULL DEFAULT 'login',
+  `success` tinyint(1) NOT NULL DEFAULT 0,
+  `attempted_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`attempt_id`),
+  KEY `idx_identifier` (`attempt_type`,`identifier`,`attempted_at`),
+  KEY `idx_ip` (`attempt_type`,`ip_address`,`attempted_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+DROP TABLE IF EXISTS `notification_state`;
+CREATE TABLE `notification_state` (
+  `user_id` int(11) NOT NULL,
+  `announcements_seen_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`user_id`),
+  CONSTRAINT `notification_state_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+DROP TABLE IF EXISTS `system_jobs`;
+CREATE TABLE `system_jobs` (
+  `job_name` varchar(80) NOT NULL,
+  `last_run_at` datetime NOT NULL,
+  PRIMARY KEY (`job_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+INSERT INTO `system_jobs` (`job_name`, `last_run_at`) VALUES ('schema_auth_notifications_v2', NOW());
+
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

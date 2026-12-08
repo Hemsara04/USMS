@@ -17,6 +17,12 @@ $adminNavLinks = [
         'icon'  => 'group'
     ],
     [
+        'id'    => 'pending',
+        'file'  => 'admin_pending_accounts.php',
+        'label' => 'Pending Approvals',
+        'icon'  => 'how_to_reg'
+    ],
+    [
         'id'    => 'sports',
         'file'  => 'admin_sports_catalog.php',
         'label' => 'Sports Catalog',

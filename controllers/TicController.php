@@ -14,6 +14,7 @@ requireRole('TIC');
 require_once __DIR__ . '/../models/Equipment.php';
 require_once __DIR__ . '/../models/Squad.php';
 require_once __DIR__ . '/../models/Facility.php';
+require_once __DIR__ . '/../config/notify.php';   // platform notifications (fail-safe)
 
 class TicController {
     private $equipmentModel;
@@ -115,6 +116,7 @@ class TicController {
     private function approveRequest() {
         $issueId = (int) ($_POST['issue_id'] ?? $_GET['id'] ?? 0);
         if ($issueId > 0 && $this->equipmentModel->approveRequest($issueId)) {
+            Notify::equipmentDecision($issueId);
             $_SESSION['flash_success'] = 'Equipment request approved and issued successfully!';
         } else {
             $_SESSION['flash_error'] = 'Failed to approve request. Insufficient stock available.';
@@ -126,6 +128,7 @@ class TicController {
     private function rejectRequest() {
         $issueId = (int) ($_POST['issue_id'] ?? $_GET['id'] ?? 0);
         if ($issueId > 0 && $this->equipmentModel->rejectRequest($issueId)) {
+            Notify::equipmentDecision($issueId);
             $_SESSION['flash_success'] = 'Equipment request rejected.';
         } else {
             $_SESSION['flash_error'] = 'Failed to reject request.';
@@ -250,6 +253,7 @@ class TicController {
     private function approveSquad() {
         $squadId = (int) ($_POST['squad_id'] ?? $_GET['id'] ?? 0);
         if ($squadId > 0 && $this->squadModel->approveSquad($squadId)) {
+            Notify::squadEntryDecision($squadId);
             $_SESSION['flash_success'] = 'Athlete squad participation approved!';
         }
         header('Location: ../views/tic_squad_approval.php');
@@ -259,6 +263,7 @@ class TicController {
     private function rejectSquad() {
         $squadId = (int) ($_POST['squad_id'] ?? $_GET['id'] ?? 0);
         if ($squadId > 0 && $this->squadModel->rejectSquad($squadId)) {
+            Notify::squadEntryDecision($squadId);
             $_SESSION['flash_success'] = 'Athlete squad participation rejected.';
         }
         header('Location: ../views/tic_squad_approval.php');
@@ -268,6 +273,7 @@ class TicController {
     private function approveFixtureSquad() {
         $fixtureId = (int) ($_POST['fixture_id'] ?? $_GET['fixture_id'] ?? 0);
         if ($fixtureId > 0 && $this->squadModel->approveFixtureSquad($fixtureId)) {
+            Notify::squadFixtureDecision($fixtureId, 'Approved');
             $_SESSION['flash_success'] = 'All pending athletes for this team squad approved!';
         } else {
             $_SESSION['flash_error'] = 'Failed to approve squad.';
@@ -279,6 +285,7 @@ class TicController {
     private function rejectFixtureSquad() {
         $fixtureId = (int) ($_POST['fixture_id'] ?? $_GET['fixture_id'] ?? 0);
         if ($fixtureId > 0 && $this->squadModel->rejectFixtureSquad($fixtureId)) {
+            Notify::squadFixtureDecision($fixtureId, 'Rejected');
             $_SESSION['flash_success'] = 'Pending squad roster rejected for this match fixture.';
         } else {
             $_SESSION['flash_error'] = 'Failed to reject squad.';
@@ -292,6 +299,7 @@ class TicController {
         $athleteIds = $_POST['athlete_ids'] ?? [];
         if ($fixtureId > 0 && !empty($athleteIds)) {
             $this->squadModel->nominateSquad($fixtureId, (array) $athleteIds);
+            Notify::squadSubmitted($fixtureId, array_map('intval', (array) $athleteIds));
             $_SESSION['flash_success'] = 'Athletes successfully nominated to the fixture squad!';
         } else {
             $_SESSION['flash_error'] = 'Please select a fixture and at least one athlete.';

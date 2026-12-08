@@ -1,13 +1,9 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+// Secure session, 30-minute idle timeout and role check (Athletes only).
+require_once __DIR__ . '/../config/auth_guard.php';
+requireRole(['Athlete']);
 require_once __DIR__ . '/../config/db.php';
-
-if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'Athlete') {
-    header('Location: login.php');
-    exit;
-}
+require_once __DIR__ . '/../models/User.php';
 
 date_default_timezone_set('Asia/Colombo');
 $db = Database::connect();
@@ -37,6 +33,8 @@ $emergencyContact = htmlspecialchars($athlete['emergency_Contact']);
 $email = htmlspecialchars($athlete['email'] ?? '');
 
 $athleteId = $athlete['athlete_id'];
+$athleteNumber = User::athleteNumber((int)$athleteId);
+$profileComplete = !empty($athlete['height']) && !empty($athlete['weight']) && !empty($athlete['emergency_Contact']);
 
 // 1. Training logged
 $stmtHours = $db->prepare("
@@ -104,22 +102,6 @@ $availableSeasons = $sportAppModel->getAllSeasons();
 $myApplications = $sportAppModel->getAthleteApplications($athleteId);
 $appStats = $sportAppModel->getApplicationStats($athleteId);
 
-// 8. Real Announcements & Notifications
-require_once __DIR__ . '/../models/Announcement.php';
-$athleteAnnouncements = [];
-try {
-    $annModel = new Announcement();
-    $athleteAnnouncements = $annModel->getActiveForNotifications(6, 'Athlete');
-} catch (Exception $e) {
-    $athleteAnnouncements = [];
-}
-
-// Compute total actionable notifications
-$totalAthleteNotifs = count($athleteAnnouncements)
-    + ($nextFixture ? 1 : 0)
-    + ($medicalClearance ? 1 : 0)
-    + ($activeApps > 0 ? 1 : 0);
-
 $currentView = $_GET['view'] ?? 'dashboard-view';
 if (!in_array($currentView, ['dashboard-view', 'apply-view', 'applications-view', 'submission-view', 'application-details-view', 'calendar-view', 'profile-view', 'edit-profile-view'], true)) $currentView = 'dashboard-view';
 if (!empty($_SESSION['flash_error'])) {
@@ -137,6 +119,8 @@ if (!empty($_SESSION['flash_error'])) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web" async></script>
+    <!-- Material Symbols (used by the notification bell) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block">
 </head>
 <body>
     <div class="app-container">
@@ -167,88 +151,7 @@ if (!empty($_SESSION['flash_error'])) {
             <header class="top-header">
                 <div class="header-title">University Sports Management</div>
                 <div class="header-actions">
-                    <!-- Notification Bell with Real Dropdown -->
-                    <div class="athlete-notif-wrap" style="position: relative;">
-                        <button type="button" class="notification-btn" id="athleteNotifBtn" title="System Notifications &amp; Alerts" onclick="toggleAthleteNotif(event)" style="position: relative;">
-                            <i class="ph ph-bell"></i>
-                            <?php if ($totalAthleteNotifs > 0): ?>
-                            <span class="notification-dot" style="position: absolute; top: 0; right: 2px; width: 8px; height: 8px; background: #0099ab; border-radius: 50%; box-shadow: 0 0 0 2px #fff;"></span>
-                            <?php endif; ?>
-                        </button>
-
-                        <div id="athleteNotifDropdown" class="athlete-notif-dropdown" style="display: none; position: absolute; right: 0; top: calc(100% + 10px); width: 340px; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; z-index: 1000; overflow: hidden; text-align: left;">
-                            <div style="padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
-                                <div style="font-weight: 700; font-size: 13px; color: #041427;">Notifications &amp; Alerts</div>
-                                <span style="font-size: 11px; padding: 2px 8px; border-radius: 12px; background: #e0f2fe; color: #0284c7; font-weight: 600;"><?= $totalAthleteNotifs ?> Active</span>
-                            </div>
-                            <div style="max-height: 320px; overflow-y: auto;">
-                                <?php if ($totalAthleteNotifs === 0): ?>
-                                    <div style="padding: 24px 16px; text-align: center; color: #94a3b8; font-size: 13px;">
-                                        <i class="ph ph-bell-slash" style="font-size: 24px; display: block; margin-bottom: 6px; opacity: 0.6;"></i>
-                                        All caught up! No new notifications.
-                                    </div>
-                                <?php else: ?>
-                                    <!-- Official System Announcements -->
-                                    <?php foreach ($athleteAnnouncements as $ann): ?>
-                                    <div class="notif-dropdown-item" style="padding: 10px 14px; border-bottom: 1px solid #f1f5f9; display: flex; gap: 10px; align-items: flex-start;">
-                                        <div style="width: 30px; height: 30px; border-radius: 6px; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;">
-                                            <i class="ph ph-megaphone-simple" style="font-size: 16px;"></i>
-                                        </div>
-                                        <div style="flex: 1; min-width: 0;">
-                                            <div style="font-size: 12.5px; font-weight: 600; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><?= htmlspecialchars($ann['title']) ?></div>
-                                            <div style="font-size: 11.5px; color: #64748b; line-height: 1.35; margin-top: 2px;"><?= htmlspecialchars(strlen($ann['content'] ?? '') > 75 ? substr($ann['content'], 0, 72) . '...' : ($ann['content'] ?? '')) ?></div>
-                                            <div style="font-size: 10px; color: #94a3b8; margin-top: 4px;"><?= date('M d, Y', strtotime($ann['created_at'])) ?></div>
-                                        </div>
-                                    </div>
-                                    <?php endforeach; ?>
-
-                                    <!-- Next Match Alert -->
-                                    <?php if ($nextFixture): ?>
-                                    <div class="notif-dropdown-item" style="padding: 10px 14px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; gap: 10px; align-items: center;" onclick="switchView('dashboard-view'); toggleAthleteNotif(false);">
-                                        <div style="width: 30px; height: 30px; border-radius: 6px; background: #e0e7ff; color: #4338ca; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                            <i class="ph ph-calendar-blank" style="font-size: 16px;"></i>
-                                        </div>
-                                        <div style="flex: 1; min-width: 0;">
-                                            <div style="font-size: 12.5px; font-weight: 600; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Upcoming Fixture vs <?= htmlspecialchars($nextFixture['opponent']) ?></div>
-                                            <div style="font-size: 11px; color: #64748b;"><?= htmlspecialchars($nextFixture['sport_name']) ?> &bull; <?= date('M d, H:i', strtotime($nextFixture['fixture_date'] . ' ' . $nextFixture['fixture_time'])) ?></div>
-                                        </div>
-                                    </div>
-                                    <?php endif; ?>
-
-                                    <!-- Medical Clearance Status -->
-                                    <?php if ($medicalClearance): ?>
-                                    <div class="notif-dropdown-item" style="padding: 10px 14px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; gap: 10px; align-items: center;" onclick="switchView('profile-view'); toggleAthleteNotif(false);">
-                                        <div style="width: 30px; height: 30px; border-radius: 6px; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                            <i class="ph ph-first-aid" style="font-size: 16px;"></i>
-                                        </div>
-                                        <div style="flex: 1; min-width: 0;">
-                                            <div style="font-size: 12.5px; font-weight: 600; color: #1e293b;">Medical Clearance Active</div>
-                                            <div style="font-size: 11px; color: #64748b;">Valid until <?= htmlspecialchars($medicalClearance['expiry_date']) ?></div>
-                                        </div>
-                                    </div>
-                                    <?php endif; ?>
-
-                                    <!-- Active Sport Applications -->
-                                    <?php if ($activeApps > 0): ?>
-                                    <div class="notif-dropdown-item" style="padding: 10px 14px; cursor: pointer; display: flex; gap: 10px; align-items: center;" onclick="switchView('applications-view'); toggleAthleteNotif(false);">
-                                        <div style="width: 30px; height: 30px; border-radius: 6px; background: #fef3c7; color: #b45309; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                            <i class="ph ph-file-text" style="font-size: 16px;"></i>
-                                        </div>
-                                        <div style="flex: 1; min-width: 0;">
-                                            <div style="font-size: 12.5px; font-weight: 600; color: #1e293b;"><?= $activeApps ?> Application(s) Pending</div>
-                                            <div style="font-size: 11px; color: #64748b;">Trial evaluation in progress</div>
-                                        </div>
-                                    </div>
-                                    <?php endif; ?>
-                                <?php endif; ?>
-                            </div>
-                            <div style="padding: 8px 14px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
-                                <span style="font-size: 11px; color: #94a3b8;">USMS Athlete Hub</span>
-                                <a href="#" onclick="switchView('profile-view'); toggleAthleteNotif(false); return false;" style="font-size: 11.5px; color: #0099ab; font-weight: 600; text-decoration: none;">Profile Details &rarr;</a>
-                            </div>
-                        </div>
-                    </div>
-
+                    <?php $bellButtonClass = 'notification-btn'; include __DIR__ . '/partials/notification_bell.php'; ?>
                     <!-- User Profile Pill (Navigates to Profile View) -->
                     <div class="user-profile" id="topbar-user-profile" role="button" tabindex="0" title="View &amp; Edit Profile (Click to navigate)" style="cursor: pointer;" onclick="switchView('profile-view')">
                         <div class="user-info">
@@ -257,6 +160,9 @@ if (!empty($_SESSION['flash_error'])) {
                         </div>
                         <img src="https://ui-avatars.com/api/?name=<?= urlencode($fullName) ?>&background=0099ab&color=fff&size=40" alt="User Avatar" class="avatar">
                     </div>
+                    <a href="../controllers/AuthController.php?action=logout" class="notification-btn" title="Sign Out" style="text-decoration:none; color:inherit; display:flex; align-items:center; justify-content:center;">
+                        <i class="ph ph-sign-out" style="font-size:18px;"></i>
+                    </a>
                 </div>
             </header>
 
@@ -435,19 +341,41 @@ if (!empty($_SESSION['flash_error'])) {
                                 <h2>Apply</h2>
                                 <p>Submit your application to join a university sports program. Ensure your medical clearance is up to date before proceeding.</p>
                                 
+                                <?php
+                                // Live eligibility: latest medical clearance + athlete registration completeness.
+                                $clearCls = 'danger'; $clearIcon = 'ph-x-circle'; $clearText = '<strong>Not cleared</strong> — no clearance on record. Book a medical review.';
+                                if ($medicalClearance) {
+                                    $expiryTs = strtotime($medicalClearance['expiry_date']);
+                                    $daysLeft = (int)floor(($expiryTs - strtotime('today')) / 86400);
+                                    $expiryLabel = date('M j, Y', $expiryTs);
+                                    if ($medicalClearance['status'] === 'Cleared' && $daysLeft >= 0) {
+                                        if ($daysLeft <= 7) {
+                                            $clearCls = 'warning'; $clearIcon = 'ph-warning-circle';
+                                            $clearText = '<strong>Cleared</strong> — expires ' . ($daysLeft === 0 ? 'today' : "in {$daysLeft} day" . ($daysLeft === 1 ? '' : 's')) . " ({$expiryLabel})";
+                                        } else {
+                                            $clearCls = 'success'; $clearIcon = 'ph-check-circle';
+                                            $clearText = "<strong>Cleared</strong> (valid until {$expiryLabel})";
+                                        }
+                                    } elseif ($medicalClearance['status'] === 'Blocked') {
+                                        $clearText = '<strong>Blocked</strong> — contact the Medical Officer.';
+                                    } else {
+                                        $clearText = "<strong>Expired</strong> on {$expiryLabel}. Renew before applying.";
+                                    }
+                                }
+                                ?>
                                 <div class="eligibility-cards">
-                                    <div class="elig-card success">
-                                        <div class="elig-icon"><i class="ph-fill ph-check-circle"></i></div>
+                                    <div class="elig-card <?= $clearCls ?>">
+                                        <div class="elig-icon"><i class="ph-fill <?= $clearIcon ?>"></i></div>
                                         <div class="elig-details">
                                             <h4>Medical Clearance</h4>
-                                            <p>Status: <strong>Cleared</strong> (valid until Aug 2024)</p>
+                                            <p>Status: <?= $clearText ?></p>
                                         </div>
                                     </div>
-                                    <div class="elig-card success">
-                                        <div class="elig-icon"><i class="ph-fill ph-check-circle"></i></div>
+                                    <div class="elig-card <?= $profileComplete ? 'success' : 'warning' ?>">
+                                        <div class="elig-icon"><i class="ph-fill <?= $profileComplete ? 'ph-check-circle' : 'ph-warning-circle' ?>"></i></div>
                                         <div class="elig-details">
-                                            <h4>Academic Eligibility</h4>
-                                            <p>Status: <strong>Eligible</strong> (GPA: 3.5)</p>
+                                            <h4>Athlete Registration</h4>
+                                            <p><?= athleteEscape($athleteNumber) ?> · <?= $profileComplete ? '<strong>Profile complete</strong>' : '<strong>Incomplete</strong> — add height, weight &amp; emergency contact' ?></p>
                                         </div>
                                     </div>
                                 </div>

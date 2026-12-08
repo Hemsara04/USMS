@@ -1,7 +1,6 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/../../config/session.php';
+usms_start_session();
 
 $headerUserId   = $_SESSION['user_id'] ?? null;
 $headerUsername = $_SESSION['username'] ?? 'User';
@@ -27,17 +26,6 @@ if ($headerUserId) {
     }
 }
 
-// Universal Notification System: Fetch active announcements filtered by current user role
-$headerNotifs = [];
-try {
-    require_once __DIR__ . '/../../models/Announcement.php';
-    $headerAnnModel = new Announcement();
-    $headerNotifs = $headerAnnModel->getActiveForNotifications(15, $headerRole);
-} catch (Exception $e) {
-    $headerNotifs = [];
-}
-$notifCount = count($headerNotifs);
-
 $portalMap = [
     'System_Admin'    => 'Admin Console',
     'Admin'           => 'Admin Console',
@@ -59,80 +47,9 @@ $portalLabel = $portalMap[$headerRole] ?? 'Portal';
         </div>
     </div>
     <div class="header-actions">
-        <!-- Notification Dropdown -->
+        <!-- Platform notification bell: personal notifications + President announcements (polled every 10s) -->
         <div class="header-dropdown-wrap">
-            <button type="button" class="icon-btn" id="notifDropdownBtn" title="Notifications" onclick="toggleHeaderDropdown('notifDropdown')">
-                <span class="material-symbols-outlined">notifications</span>
-                <?php if ($notifCount > 0): ?>
-                    <span class="notif-dot"></span>
-                <?php endif; ?>
-            </button>
-            <div class="header-dropdown-menu" id="notifDropdown" style="width: 380px;">
-                <div class="header-dropdown-header">
-                    <span class="header-dropdown-title">Official Announcements</span>
-                    <span style="font-size:11px; color:var(--teal); font-weight:700;"><?= $notifCount ?> ACTIVE</span>
-                </div>
-                <div class="header-dropdown-body" style="max-height: 290px; overflow-y: auto; overflow-x: hidden; padding: 0;">
-                    <?php if ($notifCount === 0): ?>
-                        <div class="notif-empty-state">
-                            <span class="material-symbols-outlined notif-empty-icon">notifications_paused</span>
-                            <div class="notif-empty-title">No Active Announcements</div>
-                            <div class="notif-empty-desc">You are completely caught up! Official updates published by the Student President will appear here in real-time.</div>
-                        </div>
-                    <?php else: ?>
-                        <div class="notif-list">
-                            <?php foreach ($headerNotifs as $n): 
-                                $pColor = '#0D9488';
-                                $pIcon = 'campaign';
-                                $pBg = '#F0FDFA';
-                                if ($n['priority'] === 'Urgent') {
-                                    $pColor = '#D97706'; /* Amber, non-red */
-                                    $pIcon = 'campaign';
-                                    $pBg = '#FFFBEB';
-                                } elseif ($n['priority'] === 'Important') {
-                                    $pColor = '#D97706';
-                                    $pIcon = 'announcement';
-                                    $pBg = '#FFFBEB';
-                                }
-                                $timeStr = date('M d, h:i A', strtotime($n['created_at']));
-                            ?>
-                            <div class="notif-item" onclick="toggleNotifAccordion(this)" style="padding: 10px 14px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='#FFFFFF'">
-                                <div style="display: flex; gap: 10px; align-items: center;">
-                                    <div style="width: 28px; height: 28px; border-radius: 6px; background: <?= $pBg ?>; color: <?= $pColor ?>; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                        <span class="material-symbols-outlined" style="font-size: 16px;"><?= $pIcon ?></span>
-                                    </div>
-                                    <div style="flex: 1; min-width: 0;">
-                                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 2px;">
-                                            <span style="font-size: 10px; font-weight: 700; color: <?= $pColor ?>; text-transform: uppercase;"><?= htmlspecialchars($n['priority']) ?></span>
-                                            <span style="font-size: 10px; color: var(--text-3);"><?= $timeStr ?></span>
-                                        </div>
-                                        <div style="font-size: 12.5px; font-weight: 600; color: var(--text-1); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<?= htmlspecialchars($n['title']) ?>">
-                                            <?= htmlspecialchars($n['title']) ?>
-                                        </div>
-                                    </div>
-                                    <span class="material-symbols-outlined notif-toggle-arrow" style="font-size: 18px; color: var(--text-3); transition: transform 0.2s ease; flex-shrink: 0;">expand_more</span>
-                                </div>
-
-                                <!-- Collapsed content, expands smoothly on click -->
-                                <div class="notif-expandable-content" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--text-2); line-height: 1.5; word-break: break-word;">
-                                    <div style="margin-bottom: 6px;"><?= nl2br(htmlspecialchars(trim($n['content']))) ?></div>
-                                    <div style="display: flex; align-items: center; justify-content: space-between;">
-                                        <span class="badge badge-teal" style="font-size: 9.5px; padding: 1px 6px;"><?= htmlspecialchars($n['target_audience']) ?></span>
-                                        <span style="font-size: 10px; color: var(--text-3);">By Student President</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-                </div>
-                <div class="profile-popover-footer" style="padding: 8px 14px; background: #F8FAFC; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-size: 11px; color: var(--text-3);">Broadcast Network</span>
-                    <?php if ($headerRole === 'President'): ?>
-                        <a href="pres_announcements.php" style="font-size: 11px; color: var(--teal); font-weight: 600; text-decoration: none;">Manage &rarr;</a>
-                    <?php endif; ?>
-                </div>
-            </div>
+            <?php $bellButtonClass = 'icon-btn'; include __DIR__ . '/notification_bell.php'; ?>
         </div>
 
         <!-- User Profile Popover (Athlete-Style Pill) -->
@@ -188,6 +105,11 @@ $portalLabel = $portalMap[$headerRole] ?? 'Portal';
                 </div>
             </div>
         </div>
+
+        <!-- Quick Logout button -->
+        <a href="../controllers/AuthController.php?action=logout" class="icon-btn" title="Logout">
+            <span class="material-symbols-outlined">logout</span>
+        </a>
     </div>
 </header>
 
